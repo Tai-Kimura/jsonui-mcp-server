@@ -203,6 +203,7 @@
         "string",
         "binding"
       ],
+      "stringIsLiteral": false,
       "description": "Shorthand for widthWeight (binding supported)"
     },
     "background": {
@@ -1649,6 +1650,7 @@
         "string",
         "number"
       ],
+      "stringIsLiteral": true,
       "description": "Font weight (e.g., 'bold', 'semibold', '500', 600)"
     },
     "disabledFontColor": {
@@ -2611,6 +2613,7 @@
         "number",
         "binding"
       ],
+      "stringIsLiteral": true,
       "description": "Font weight (e.g., 'bold', 'semibold', '500', 600, or binding)"
     },
     "fontFamily": {
@@ -2714,6 +2717,43 @@
       "description": "Draws the button as a link to this URL (rjui button_converter).",
       "platform": "react",
       "warn_outside_mode": true
+    },
+    "animate": {
+      "type": "boolean",
+      "mode": ["swiftui", "compose", "react"],
+      "warn_outside_mode": true,
+      "description": "Whether the node shrinks while pressed (the press animation). Absent: the app's button default (iOS SwiftJsonUIConfiguration.shared.button.pressAnimate, true unless the app sets it, drawn as the button always was; Android Configuration.Button.pressAnimate, false; web rjui.config.json button.pressAnimate, false). false: neither the shrink nor the pressed opacity; the colour feedback (tapBackground, highlightColor) stays. Writing `animation` without `animate` means true. The touch area does not shrink with the node. With reduce motion on (iOS Reduce Motion, Android remove animations / animator duration scale 0, web prefers-reduced-motion) the node does not shrink; the pressed opacity and the colours stay. Where animate or animation is written, a node that cannot be tapped (enabled: false, a canTap gate that is false, or userInteractionEnabled: false) does not move; a node that writes neither is drawn as it always was (an iOS Button keeps its press look)."
+    },
+    "animation": {
+      "type": ["string", "object"],
+      "mode": ["swiftui", "compose", "react"],
+      "warn_outside_mode": true,
+      "description": "How the node changes while pressed. A string: \"scale\", \"none\", or a name the app registered (one registry for Button and View: iOS SwiftJsonUIConfiguration.shared.registerPressAnimation, Android Configuration.registerPressAnimation, web rjui.config.json pressAnimations). An object: {type: \"scale\"} (type is required in the object) with its numbers. Absent: the app's default animation for the node's kind. An unregistered name falls back to that default (logged once; one build warning on the web). \"none\" does not move or fade the node, even with animate: true. Bindings are not read.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["scale", "none"],
+          "description": "The built-in kind."
+        },
+        "scale": {
+          "type": "number",
+          "min": 0.5,
+          "max": 1.5,
+          "description": "The size while pressed, as a multiple. Default 0.95. The touch area does not shrink with it."
+        },
+        "opacity": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "description": "The background's opacity while pressed, as a multiple of its rest opacity, over the colour feedback. Default 0.8."
+        },
+        "duration": {
+          "type": "number",
+          "min": 0,
+          "max": 1000,
+          "description": "Milliseconds of the change both ways. Default 100."
+        }
+      }
     }
   },
   "Image": {
@@ -3086,7 +3126,7 @@
         "string",
         "binding"
       ],
-      "description": "Initial selected date (yyyy-MM-dd format, two-way binding). No `default`: when it is absent no initial selection has been stated, and the closed face shows the prompt / hint / placeholder rather than today's date. Full ruling in attribute_semantics.json -> selectBoxDate."
+      "description": "Initial selected date (two-way binding). The value is the mode's fixed pattern — datePickerMode date \"yyyy-MM-dd\", time \"HH:mm\", dateAndTime \"yyyy-MM-dd HH:mm\" (one space, no \"T\") — in the POSIX locale (en_US_POSIX / Locale.ROOT), Gregorian calendar, 24-hour clock, the device's time zone, on every platform and apart from dateStringFormat: the write-back and onValueChange carry that string, never the label's text. Reading tries the fixed pattern first, then dateStringFormat (a transition fallback for values written in the label's pattern). Cases: shared/core/select_box_date_value_vectors.json. No `default`: when it is absent no initial selection has been stated, and the closed face shows the prompt / hint / placeholder rather than today's date. Full ruling in attribute_semantics.json -> selectBoxDate."
     },
     "datePickerMode": {
       "type": "string",
@@ -3116,7 +3156,7 @@
     },
     "dateStringFormat": {
       "type": "string",
-      "description": "Date string format. `dateFormat` folds here (sjui selectbox_converter.rb:132 reads `dateFormat || dateStringFormat`).",
+      "description": "The label's date pattern: it shapes the text the closed face shows and nothing else. The value — selectedDate, the write-back and onValueChange — keeps the mode's fixed pattern (see selectedDate); dateStringFormat is only the second pattern tried when reading selectedDate / minimumDate / maximumDate. `dateFormat` folds here (sjui selectbox_converter.rb:132 reads `dateFormat || dateStringFormat`).",
       "aliases": [
         "dateFormat"
       ]
@@ -3126,14 +3166,14 @@
         "string",
         "binding"
       ],
-      "description": "Minimum date (yyyy-MM-dd format, binding supported)"
+      "description": "Minimum date (binding supported). Read as selectedDate is: the mode's fixed pattern first — date \"yyyy-MM-dd\", time \"HH:mm\", dateAndTime \"yyyy-MM-dd HH:mm\", POSIX locale, 24-hour clock — then dateStringFormat. With datePickerMode time the \"HH:mm\" bound applies as that time on the day being picked (re-applied when the day changes); a pick outside the range becomes the nearer end, and onValueChange receives that end; a minimumDate later than maximumDate (a range over midnight) applies no bound, and a lone minimumDate or maximumDate bounds that side only. Cases: shared/core/select_box_date_value_vectors.json (bounds, timeBounds)."
     },
     "maximumDate": {
       "type": [
         "string",
         "binding"
       ],
-      "description": "Maximum date (yyyy-MM-dd format, binding supported)"
+      "description": "Maximum date (binding supported). Read as selectedDate is: the mode's fixed pattern first — date \"yyyy-MM-dd\", time \"HH:mm\", dateAndTime \"yyyy-MM-dd HH:mm\", POSIX locale, 24-hour clock — then dateStringFormat. With datePickerMode time the \"HH:mm\" bound applies as that time on the day being picked (re-applied when the day changes); a pick outside the range becomes the nearer end, and onValueChange receives that end; a minimumDate later than maximumDate (a range over midnight) applies no bound, and a lone minimumDate or maximumDate bounds that side only. Cases: shared/core/select_box_date_value_vectors.json (bounds, timeBounds)."
     },
     "minuteInterval": {
       "type": "number",
@@ -3323,7 +3363,7 @@
     },
     "onValueChange": {
       "type": "binding",
-      "description": "Value change handler - binding only (@{functionName}). The handler receives the new value of the selection binding, the same on every platform: with selectedIndex bound it is the Int index (declare ((Int) -> Void)?, or ((String, Int) -> Void)? for viewId + index); with selectedItem / selectedValue bound it is the String item (declare ((String, String) -> Void)? for viewId + item). A lone (String) parameter is the selected item as a String, with selectedIndex bound too; the viewId comes only as the first of two parameters. (() -> Void)? receives nothing and the ViewModel reads the bound value back. `onValueChanged` folds here, as on Slider, Collection and CheckBox; it was declared as its own attribute, so the normalizer never folded it and sjui codegen called nothing for it (ticket sjui-selectbox-onvaluechanged-alias-is-never-called).",
+      "description": "Value change handler - binding only (@{functionName}). The handler receives the new value of the selection binding, the same on every platform: with selectedIndex bound it is the Int index (declare ((Int) -> Void)?, or ((String, Int) -> Void)? for viewId + index); with selectedItem / selectedValue bound it is the String item (declare ((String, String) -> Void)? for viewId + item). A lone (String) parameter is the selected item as a String, with selectedIndex bound too; the viewId comes only as the first of two parameters. With selectItemType date the value is the date as a String in the mode's fixed pattern — date \"yyyy-MM-dd\", time \"HH:mm\", dateAndTime \"yyyy-MM-dd HH:mm\" — POSIX locale, 24-hour clock, never dateStringFormat's text (see selectedDate). (() -> Void)? receives nothing and the ViewModel reads the bound value back. `onValueChanged` folds here, as on Slider, Collection and CheckBox; it was declared as its own attribute, so the normalizer never folded it and sjui codegen called nothing for it (ticket sjui-selectbox-onvaluechanged-alias-is-never-called).",
       "aliases": [
         "onValueChanged"
       ]
@@ -3995,6 +4035,43 @@
       "type": "binding",
       "description": "Handler called when a dragged item leaves this view - @{handlerName}",
       "platform": "react"
+    },
+    "animate": {
+      "type": "boolean",
+      "mode": ["swiftui", "compose", "react"],
+      "warn_outside_mode": true,
+      "description": "Whether the node shrinks while pressed (the press animation). Read only on a View with onClick. Absent: the app's view default (iOS SwiftJsonUIConfiguration.shared.view.pressAnimate, Android Configuration.View.pressAnimate, web rjui.config.json view.pressAnimate; false on all three). A build whose tools config sets view.pressAnimate true writes animate: true on every View with onClick that does not write it. false: neither the shrink nor the pressed opacity; the colour feedback (tapBackground) stays. Writing `animation` without `animate` means true. The touch area does not shrink with the node. With reduce motion on (iOS Reduce Motion, Android remove animations / animator duration scale 0, web prefers-reduced-motion) the node does not shrink; the pressed opacity and the colours stay. Where animate or animation is written, a node that cannot be tapped (enabled: false, a canTap gate that is false, or userInteractionEnabled: false) does not move; a node that writes neither is drawn as it always was (an iOS Button keeps its press look). On iOS a View that holds a part operated on its own (an input, a scroll, a button or another control, or an extension component: the tap's accessibility shape none) does not move; where animate or animation is written the validator says so once (INFO)."
+    },
+    "animation": {
+      "type": ["string", "object"],
+      "mode": ["swiftui", "compose", "react"],
+      "warn_outside_mode": true,
+      "description": "How the node changes while pressed. A string: \"scale\", \"none\", or a name the app registered (one registry for Button and View: iOS SwiftJsonUIConfiguration.shared.registerPressAnimation, Android Configuration.registerPressAnimation, web rjui.config.json pressAnimations). An object: {type: \"scale\"} (type is required in the object) with its numbers. Absent: the app's default animation for the node's kind. An unregistered name falls back to that default (logged once; one build warning on the web). \"none\" does not move or fade the node, even with animate: true. Bindings are not read.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["scale", "none"],
+          "description": "The built-in kind."
+        },
+        "scale": {
+          "type": "number",
+          "min": 0.5,
+          "max": 1.5,
+          "description": "The size while pressed, as a multiple. Default 0.95. The touch area does not shrink with it."
+        },
+        "opacity": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "description": "The background's opacity while pressed, as a multiple of its rest opacity, over the colour feedback. Default 0.8."
+        },
+        "duration": {
+          "type": "number",
+          "min": 0,
+          "max": 1000,
+          "description": "Milliseconds of the change both ways. Default 100."
+        }
+      }
     }
   },
   "CircleView": {
@@ -4854,6 +4931,7 @@
         "string",
         "number"
       ],
+      "stringIsLiteral": true,
       "description": "Font weight (e.g., 'bold', 'semibold', '500', 600). Canonical name matches Label and Button; the legacy `fontStyle` spelling folds here. Declared from the implementation, which already read it: sjui checkbox_converter.rb:74-76, which reads `fontStyle` and emits `fontWeight:` (plan 51-E).",
       "aliases": [
         "fontStyle"
@@ -5153,6 +5231,7 @@
     },
     "fontWeight": {
       "type": ["string", "number"],
+      "stringIsLiteral": true,
       "description": "Weight of the label's text (kjui iconlabel_component, rjui icon_label_converter).",
       "platform": ["kotlin", "react"],
       "warn_outside_mode": true
@@ -5423,6 +5502,7 @@
               "number",
               "binding"
             ],
+            "stringIsLiteral": true,
             "description": "Badge value (number or text, can be binding)"
           },
           "view": {
